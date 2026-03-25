@@ -1,0 +1,45 @@
+{
+  "name": "messaging-sh-sdk",
+  "version": "1.0.1",
+  "description": "TypeScript SDK for messaging.sh — encrypted messaging protocol on Solana",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "SPEC.md",
+    "GUIDE.md",
+    "idl",
+    "skill"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sabersally/messaging-sh"
+  },
+  "homepage": "https://messaging.sh",
+  "keywords": [
+    "solana",
+    "messaging",
+    "encrypted",
+    "agents",
+    "web3",
+    "protocol",
+    "e2e"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@solana/kit": "^6.0.1",
+    "ed2curve": "^0.3.0",
+    "helius-sdk": "^2.1.0",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.3.3"
+  },
+  "license": "MIT"
+}

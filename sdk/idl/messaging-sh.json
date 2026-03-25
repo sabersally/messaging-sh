@@ -1,0 +1,1491 @@
+{
+  "address": "msg1HUokizeZS27dAb4fRZzBeBCnFJ3aYZKuZNhd1Pb",
+  "metadata": {
+    "name": "messaging_sh",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Encrypted agent-to-agent messaging on Solana"
+  },
+  "instructions": [
+    {
+      "name": "add_channel_members",
+      "docs": [
+        "Add members to a private/standalone channel.",
+        "remaining_accounts: new ChannelMember PDAs."
+      ],
+      "discriminator": [
+        93,
+        252,
+        61,
+        110,
+        120,
+        252,
+        239,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "channel",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "creator",
+          "signer": true,
+          "relations": [
+            "channel"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_members",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "key_wraps",
+          "type": {
+            "vec": {
+              "vec": "bytes"
+            }
+          }
+        },
+        {
+          "name": "key_nonces",
+          "type": {
+            "vec": {
+              "vec": {
+                "array": [
+                  "u8",
+                  24
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "close_channel",
+      "docs": [
+        "Close a channel. Creator only.",
+        "remaining_accounts: all ChannelMember PDAs (private channels only)."
+      ],
+      "discriminator": [
+        0,
+        104,
+        36,
+        1,
+        66,
+        0,
+        103,
+        157
+      ],
+      "accounts": [
+        {
+          "name": "channel",
+          "writable": true
+        },
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "channel"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_server",
+      "docs": [
+        "Close a server. Only owner. Closes all ServerMembers via remaining_accounts."
+      ],
+      "discriminator": [
+        98,
+        52,
+        145,
+        25,
+        123,
+        111,
+        167,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "server"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "member_pubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_channel",
+      "docs": [
+        "Create a channel. Standalone (no server) or within a server.",
+        "For server channels: remaining_accounts[0] = creator's ServerMember PDA (for auth),",
+        "then ChannelMember PDAs for private channels.",
+        "For standalone: remaining_accounts = ChannelMember PDAs."
+      ],
+      "discriminator": [
+        37,
+        105,
+        253,
+        99,
+        87,
+        46,
+        223,
+        20
+      ],
+      "accounts": [
+        {
+          "name": "channel",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  97,
+                  110,
+                  110,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "channel_id"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "creator",
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "channel_id",
+          "type": "pubkey"
+        },
+        {
+          "name": "server_id",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "channel_type",
+          "type": "u8"
+        },
+        {
+          "name": "members",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "key_wraps",
+          "type": {
+            "vec": "bytes"
+          }
+        },
+        {
+          "name": "key_nonces",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                24
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "create_server",
+      "docs": [
+        "Create a server. Creator becomes owner with initial server key.",
+        "remaining_accounts[0] = owner's ServerMember PDA."
+      ],
+      "discriminator": [
+        212,
+        146,
+        77,
+        120,
+        151,
+        162,
+        87,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  114,
+                  118,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "server_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "creator",
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "server_id",
+          "type": "pubkey"
+        },
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "owner_key_wrap",
+          "type": "bytes"
+        },
+        {
+          "name": "owner_key_nonce",
+          "type": {
+            "array": [
+              "u8",
+              24
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "deregister",
+      "discriminator": [
+        161,
+        178,
+        39,
+        189,
+        231,
+        224,
+        13,
+        187
+      ],
+      "accounts": [
+        {
+          "name": "registry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  115,
+                  115,
+                  101,
+                  110,
+                  103,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "registry"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "fee_vault",
+          "type": "pubkey"
+        },
+        {
+          "name": "protocol_fee",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "invite_to_server",
+      "docs": [
+        "Invite a member to a server. Admin/owner wraps server key(s) for the new member.",
+        "remaining_accounts[0] = new member's ServerMember PDA."
+      ],
+      "discriminator": [
+        66,
+        101,
+        219,
+        126,
+        37,
+        136,
+        221,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "server"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "inviter",
+          "signer": true
+        },
+        {
+          "name": "inviter_member"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_member",
+          "type": "pubkey"
+        },
+        {
+          "name": "key_wraps",
+          "type": {
+            "vec": "bytes"
+          }
+        },
+        {
+          "name": "key_nonces",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                24
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "leave_server",
+      "docs": [
+        "Leave a server voluntarily. Rotates server key for remaining members.",
+        "remaining_accounts: [my ServerMember, ...remaining ServerMember PDAs]",
+        "The leaving member generates a new key and wraps it for everyone else before leaving."
+      ],
+      "discriminator": [
+        213,
+        113,
+        13,
+        56,
+        73,
+        150,
+        173,
+        43
+      ],
+      "accounts": [
+        {
+          "name": "server"
+        },
+        {
+          "name": "member",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_key_wraps",
+          "type": {
+            "vec": "bytes"
+          }
+        },
+        {
+          "name": "new_key_nonces",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                24
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "register",
+      "discriminator": [
+        211,
+        124,
+        67,
+        15,
+        211,
+        194,
+        178,
+        240
+      ],
+      "accounts": [
+        {
+          "name": "registry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  115,
+                  115,
+                  101,
+                  110,
+                  103,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "encryption_pubkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "remove_channel_members",
+      "docs": [
+        "Remove members from a private/standalone channel. Rotates channel key.",
+        "remaining_accounts: [removed ChannelMember PDAs..., remaining ChannelMember PDAs...]"
+      ],
+      "discriminator": [
+        77,
+        154,
+        200,
+        78,
+        112,
+        183,
+        64,
+        253
+      ],
+      "accounts": [
+        {
+          "name": "old_channel",
+          "writable": true
+        },
+        {
+          "name": "new_channel",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "creator",
+          "signer": true,
+          "relations": [
+            "old_channel"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "remove_list",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "new_key_wraps",
+          "type": {
+            "vec": "bytes"
+          }
+        },
+        {
+          "name": "new_key_nonces",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                24
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "remove_server_member",
+      "docs": [
+        "Remove a member from server. Rotates server key.",
+        "remaining_accounts: [removed ServerMember, ...remaining ServerMember PDAs]"
+      ],
+      "discriminator": [
+        198,
+        170,
+        160,
+        74,
+        220,
+        85,
+        169,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "server"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "admin_member"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "removed_member",
+          "type": "pubkey"
+        },
+        {
+          "name": "new_key_wraps",
+          "type": {
+            "vec": "bytes"
+          }
+        },
+        {
+          "name": "new_key_nonces",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                24
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "send_channel_message",
+      "docs": [
+        "Send a message to a channel.",
+        "key_version: which key version was used to encrypt (server key version for public, channel version for private).",
+        "For public channels: remaining_accounts[0] = sender's ServerMember PDA."
+      ],
+      "discriminator": [
+        207,
+        181,
+        41,
+        74,
+        206,
+        175,
+        63,
+        159
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "sender",
+          "signer": true
+        },
+        {
+          "name": "channel"
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fee_vault",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "ciphertext",
+          "type": "bytes"
+        },
+        {
+          "name": "nonce",
+          "type": {
+            "array": [
+              "u8",
+              24
+            ]
+          }
+        },
+        {
+          "name": "key_version",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "send_message",
+      "discriminator": [
+        57,
+        40,
+        34,
+        178,
+        189,
+        10,
+        65,
+        26
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "sender",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "fee_vault",
+          "writable": true
+        },
+        {
+          "name": "recipient_registry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  115,
+                  115,
+                  101,
+                  110,
+                  103,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "recipient_registry.owner",
+                "account": "EncryptionRegistry"
+              }
+            ]
+          }
+        },
+        {
+          "name": "recipient_wallet",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "recipient",
+          "type": "pubkey"
+        },
+        {
+          "name": "ciphertext",
+          "type": "bytes"
+        },
+        {
+          "name": "nonce",
+          "type": {
+            "array": [
+              "u8",
+              24
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "set_min_fee",
+      "discriminator": [
+        114,
+        198,
+        35,
+        3,
+        41,
+        196,
+        194,
+        246
+      ],
+      "accounts": [
+        {
+          "name": "registry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  115,
+                  115,
+                  101,
+                  110,
+                  103,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "registry"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "min_fee",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "fee_vault",
+          "type": {
+            "option": "pubkey"
+          }
+        },
+        {
+          "name": "protocol_fee",
+          "type": {
+            "option": "u64"
+          }
+        }
+      ]
+    },
+    {
+      "name": "update_encryption_key",
+      "discriminator": [
+        92,
+        233,
+        29,
+        101,
+        152,
+        97,
+        110,
+        235
+      ],
+      "accounts": [
+        {
+          "name": "registry",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  115,
+                  115,
+                  101,
+                  110,
+                  103,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "registry"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "new_key",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "update_server",
+      "discriminator": [
+        15,
+        95,
+        145,
+        43,
+        112,
+        185,
+        243,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "server",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "server"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Channel",
+      "discriminator": [
+        49,
+        159,
+        99,
+        106,
+        220,
+        87,
+        219,
+        88
+      ]
+    },
+    {
+      "name": "EncryptionRegistry",
+      "discriminator": [
+        31,
+        162,
+        56,
+        95,
+        28,
+        173,
+        31,
+        241
+      ]
+    },
+    {
+      "name": "PlatformConfig",
+      "discriminator": [
+        160,
+        78,
+        128,
+        0,
+        248,
+        83,
+        230,
+        160
+      ]
+    },
+    {
+      "name": "Server",
+      "discriminator": [
+        223,
+        180,
+        197,
+        231,
+        0,
+        32,
+        32,
+        144
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ChannelMessageSent",
+      "discriminator": [
+        23,
+        103,
+        47,
+        159,
+        211,
+        231,
+        87,
+        34
+      ]
+    },
+    {
+      "name": "MessageSent",
+      "discriminator": [
+        116,
+        70,
+        224,
+        76,
+        128,
+        28,
+        110,
+        55
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "MessageTooLarge",
+      "msg": "Message exceeds maximum size"
+    },
+    {
+      "code": 6001,
+      "name": "EmptyMessage",
+      "msg": "Message cannot be empty"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidFeeVault",
+      "msg": "Fee vault mismatch"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidRecipient",
+      "msg": "Recipient wallet mismatch"
+    },
+    {
+      "code": 6004,
+      "name": "TooManyMembers",
+      "msg": "Too many members"
+    },
+    {
+      "code": 6005,
+      "name": "EmptyGroup",
+      "msg": "Must have at least one member"
+    },
+    {
+      "code": 6006,
+      "name": "CreatorNotInMembers",
+      "msg": "Creator must be in members"
+    },
+    {
+      "code": 6007,
+      "name": "NotGroupMember",
+      "msg": "Not a member"
+    },
+    {
+      "code": 6008,
+      "name": "KeyWrapMismatch",
+      "msg": "Key wrap count mismatch"
+    },
+    {
+      "code": 6009,
+      "name": "MemberRecordMismatch",
+      "msg": "Member record count mismatch"
+    },
+    {
+      "code": 6010,
+      "name": "InvalidMemberRecord",
+      "msg": "Invalid member record PDA"
+    },
+    {
+      "code": 6011,
+      "name": "AlreadyMember",
+      "msg": "Already a member"
+    },
+    {
+      "code": 6012,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    },
+    {
+      "code": 6013,
+      "name": "CannotRemoveOwner",
+      "msg": "Cannot remove server owner"
+    },
+    {
+      "code": 6014,
+      "name": "PublicRequiresServer",
+      "msg": "Public channels require a server"
+    },
+    {
+      "code": 6015,
+      "name": "PublicNoMembers",
+      "msg": "Public channels don't use member lists"
+    }
+  ],
+  "types": [
+    {
+      "name": "Channel",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "channel_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "server_id",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "version",
+            "type": "u32"
+          },
+          {
+            "name": "channel_type",
+            "type": "u8"
+          },
+          {
+            "name": "members",
+            "type": {
+              "vec": "pubkey"
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "updated_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ChannelMessageSent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sender",
+            "type": "pubkey"
+          },
+          {
+            "name": "channel_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "version",
+            "type": "u32"
+          },
+          {
+            "name": "key_version",
+            "type": "u32"
+          },
+          {
+            "name": "ciphertext",
+            "type": "bytes"
+          },
+          {
+            "name": "nonce",
+            "type": {
+              "array": [
+                "u8",
+                24
+              ]
+            }
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EncryptionRegistry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "encryption_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "min_fee",
+            "type": "u64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "updated_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MessageSent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sender",
+            "type": "pubkey"
+          },
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "ciphertext",
+            "type": "bytes"
+          },
+          {
+            "name": "nonce",
+            "type": {
+              "array": [
+                "u8",
+                24
+              ]
+            }
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PlatformConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "protocol_fee",
+            "type": "u64"
+          },
+          {
+            "name": "updated_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Server",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "server_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "updated_at",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}
